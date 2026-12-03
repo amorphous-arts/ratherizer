@@ -65,9 +65,6 @@ $primary: #9d4384;
       row-gap: 7px;
 
       @media (max-width: 576px) {
-        flex-direction: column;
-        row-gap: 1.5rem;
-
         .slot-empty {
           display: none;
         }
@@ -403,6 +400,123 @@ $primary: #9d4384;
     opacity: 0;
     transform: scale(0.8);
     transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+  }
+
+  // ---- Portrait phones ------------------------------------------------------
+  // Each meal shows its cards in two small rows, then the full sentence, then
+  // its Choose button. Meal 2 is mirrored (button, sentence, cards) so the two
+  // buttons sit together in the middle of the page.
+  @media (max-width: 576px) {
+    padding-bottom: 5rem; // keeps the last button clear of Safari's floating bar
+
+    .meal-container {
+      container-type: inline-size; // lets the cards size themselves to the screen
+      width: 100%;
+
+      &#meal-2-container {
+        flex-direction: column-reverse;
+      }
+
+      // the sentence is visible again in portrait
+      .row.meal-string {
+        clip: auto;
+        color: white;
+        display: block;
+        font-size: clamp(16px, 4.6vw, 19px);
+        height: auto;
+        line-height: 1.3;
+        margin: 0;
+        overflow: visible;
+        padding: 0 .5em;
+        position: static;
+        text-align: center;
+        text-shadow: 0 0 11px rgba(0, 0, 0, 0.8);
+        white-space: normal;
+        width: auto;
+
+        & > span:empty {
+          display: none;
+        }
+      }
+
+      .row:not(.meal-string) {
+        --tok: 42px; // circle size
+        --gap: 6px;
+        --card-w: 22vw; // fallback for browsers without container units
+        align-items: center;
+        column-gap: var(--gap);
+        flex-direction: row;
+        flex-wrap: wrap;
+        font-size: calc(var(--card-w) / 9); // card text scales with the card
+        justify-content: center;
+        row-gap: 0;
+
+        // 3 cards + 2 circles fill the first row exactly
+        @supports (width: 1cqw) {
+          --card-w: min(96px, calc((100cqw - 2 * var(--tok) - 4 * var(--gap) - 2px) / 3));
+        }
+
+        // invisible line break: items 1-5 on row one, items 6-9 on row two
+        &::after {
+          content: "";
+          flex: 0 0 100%;
+          height: 0;
+          order: 5;
+        }
+
+        & > .slot {
+          margin: 0;
+
+          &:nth-child(n+6) {
+            margin-top: 10px;
+            order: 6;
+          }
+        }
+
+        .slot-card {
+          flex: 0 0 var(--card-w);
+          min-width: 0;
+
+          .ingredient-container {
+            width: 100%;
+          }
+        }
+
+        .card {
+          border-width: 4px;
+          box-sizing: border-box;
+          padding: 3px 0;
+          width: 100%;
+
+          * {
+            box-sizing: border-box;
+          }
+
+          h3 {
+            font-size: 1em;
+            letter-spacing: .04em;
+            padding: 2px 0;
+          }
+        }
+
+        // the sentence replaces the per-card captions in portrait
+        .caption {
+          display: none;
+        }
+
+        .context-token {
+          box-sizing: border-box;
+          height: var(--tok);
+          padding: 2px;
+          width: var(--tok);
+
+          span {
+            font-size: 10px;
+            line-height: 1.1;
+          }
+        }
+      }
+    }
   }
 
   .meal-analytics p {
